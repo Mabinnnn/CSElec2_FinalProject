@@ -7,10 +7,35 @@ from matplotlib.figure import Figure
 from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, pyqtSignal
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (QComboBox, QDoubleSpinBox, QFormLayout, QFrame, QLabel, QListWidget, QListWidgetItem, QScrollArea,
-                             QSpinBox, QTableView, QVBoxLayout, QWidget, QHeaderView, QAbstractItemView)
+                             QSizePolicy, QSpinBox, QTableView, QVBoxLayout, QWidget, QHeaderView, QAbstractItemView)
 
 from core.config import PREVIEW_ROWS
 from core.errors import PlotError
+
+
+def make_compact(root: QWidget, wrap_all_forms: bool = False) -> None:
+    """Let a settings panel shrink below the natural width of its widest control.
+
+    Widths differ per OS/font, so rather than guessing pixel sizes we remove the things that force a large minimum width:
+    combo boxes that size themselves to their longest item, form rows that refuse to wrap, and long unwrapped labels.
+    Combo boxes still stretch to fill spare room; they just no longer *demand* it. With ``wrap_all_forms`` every form
+    row puts its caption above its field, which gives the narrowest possible panel (Qt's "wrap long rows" mode does not
+    reduce the minimum width, only the look when space is tight).
+    """
+    for combo in root.findChildren(QComboBox):
+        combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        combo.setMinimumContentsLength(6)
+        combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+    for form in root.findChildren(QFormLayout):
+        form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapAllRows if wrap_all_forms
+                              else QFormLayout.RowWrapPolicy.WrapLongRows)
+        form.setFieldGrowthPolicy(QFormLayout.FieldGrowthPolicy.ExpandingFieldsGrow)
+    for label in root.findChildren(QLabel):
+        if label.pixmap().isNull():  # leave logo/image labels alone; this includes labels whose text is filled in later
+            label.setWordWrap(True)
+            # A wrapped QLabel otherwise reports a surprisingly wide minimum (Qt aims for a roughly square text block),
+            # which is what stretched the panels. "Ignored" lets the layout pick the width; height still follows the text.
+            label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Minimum)
 
 
 class PandasModel(QAbstractTableModel):
@@ -131,6 +156,7 @@ class ParamForm(QWidget):
         super().__init__(parent)
         self.form = QFormLayout(self)
         self.form.setContentsMargins(0, 0, 0, 0)
+        self.form.setRowWrapPolicy(QFormLayout.RowWrapPolicy.WrapLongRows)
         self._w = {}
 
     def set_params(self, params):
@@ -158,6 +184,7 @@ class ParamForm(QWidget):
             self.form.addRow(p.label + ":", w)
         if not params:
             self.form.addRow(QLabel("This algorithm has no settings to adjust."))
+        make_compact(self)  # these widgets are rebuilt per algorithm, so re-apply the shrink-friendly settings
 
     def values(self) -> dict:
         out = {}
@@ -200,11 +227,13 @@ class ColumnChecklist(QListWidget):
 def pinned_panel(content: QWidget, *footer_widgets: QWidget, min_width: int = 420) -> QWidget:
     """A scrolling settings panel with an always-visible footer (validation message + Run button), so the main action
     never scrolls out of sight on small screens."""
+    make_compact(content)
     scroll = QScrollArea()
     scroll.setWidgetResizable(True)
     scroll.setWidget(content)
     scroll.setFrameShape(QFrame.Shape.NoFrame)
-    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+    # Only shows when the window is squeezed narrower than the controls can fit; never hides controls.
+    scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
     footer = QFrame()
     footer.setObjectName("footer")
     fl = QVBoxLayout(footer)

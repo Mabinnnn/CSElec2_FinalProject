@@ -6,7 +6,7 @@ from PyQt6.QtWidgets import (QCheckBox, QComboBox, QDoubleSpinBox, QFormLayout, 
 from core import features, preprocessing as pp
 from core.data_loader import column_kind
 from core.errors import ValidationError
-from .widgets import ColumnChecklist, banner, make_table
+from .widgets import ColumnChecklist, banner, make_compact, make_table
 
 
 def _btn(text, slot, primary=False):
@@ -40,12 +40,14 @@ class PrepTab(QWidget):
         pl.addWidget(self._fe_box())
         pl.addWidget(self._model_box())
         pl.addStretch(1)
+        make_compact(panel, wrap_all_forms=True)
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
         scroll.setWidget(panel)
-        scroll.setMinimumWidth(600)
+        scroll.setMinimumWidth(440)
         scroll.setFrameShape(QFrame.Shape.NoFrame)
-        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        # Only appears if the window is squeezed narrower than the controls can fit; never hides controls.
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         split.addWidget(scroll)
 
         right = QWidget()
@@ -64,14 +66,15 @@ class PrepTab(QWidget):
         rl.addWidget(self.log, 2)
         split.addWidget(right)
         split.setStretchFactor(1, 1)
+        split.setSizes([560, 720])  # settings pane starts roomy; the table/log pane takes the rest
         state.data_changed.connect(self.refresh)
         self.refresh()
 
     # ------------------------------------------------------------------ builders
     def _clean_box(self):
-        g = QGroupBox("1. Cleaning (applied immediately)")
+        g = QGroupBox("1. Cleaning")
         v = QVBoxLayout(g)
-        v.addWidget(_note("These steps work row by row and learn nothing from the data, so doing them before the "
+        v.addWidget(_note("Applied immediately. These steps work row by row and learn nothing from the data, so doing them before the "
                           "train/test split cannot leak information. Every step is logged and can be undone."))
         row = QHBoxLayout()
         self.tokens = QLineEdit("?, N/A, NA, null, -, --")
@@ -86,9 +89,11 @@ class PrepTab(QWidget):
         row.addWidget(_btn("Remove duplicates", self.do_duplicates))
         v.addLayout(row)
 
+        # Each control group is a caption line followed by short rows, so no row needs more than a couple of widgets
+        # side by side. Wide single-row layouts were what made this panel clip on some fonts / screen sizes.
         self.miss_col = QComboBox()
+        v.addWidget(QLabel("Drop rows that are missing a value in:"))
         row = QHBoxLayout()
-        row.addWidget(QLabel("Drop rows missing a value in:"))
         row.addWidget(self.miss_col, 1)
         row.addWidget(_btn("Drop rows", self.do_drop_rows))
         v.addLayout(row)
@@ -97,10 +102,10 @@ class PrepTab(QWidget):
         self.sparse.setRange(1, 99)
         self.sparse.setValue(50)
         self.sparse.setSuffix(" %")
+        v.addWidget(QLabel("Drop columns with more than this share of missing values:"))
         row = QHBoxLayout()
-        row.addWidget(QLabel("Drop columns with more than"))
         row.addWidget(self.sparse)
-        row.addWidget(QLabel("missing"))
+        row.addStretch(1)
         row.addWidget(_btn("Drop columns", self.do_sparse))
         v.addLayout(row)
 
@@ -112,26 +117,27 @@ class PrepTab(QWidget):
 
         self.conv_col, self.conv_to = QComboBox(), QComboBox()
         self.conv_to.addItems(["Number", "Date-time", "Text / category"])
+        v.addWidget(QLabel("Convert a column to another type:"))
+        v.addWidget(self.conv_col)
         row = QHBoxLayout()
-        row.addWidget(QLabel("Convert"))
-        row.addWidget(self.conv_col, 1)
         row.addWidget(QLabel("to"))
-        row.addWidget(self.conv_to)
+        row.addWidget(self.conv_to, 1)
         row.addWidget(_btn("Convert", self.do_convert))
         v.addLayout(row)
 
         self.txt_col, self.lower = QComboBox(), QCheckBox("lower-case")
         self.lower.setChecked(True)
+        v.addWidget(QLabel("Tidy text (trim spaces, fix case) in:"))
+        v.addWidget(self.txt_col)
         row = QHBoxLayout()
-        row.addWidget(QLabel("Tidy text in:"))
-        row.addWidget(self.txt_col, 1)
         row.addWidget(self.lower)
+        row.addStretch(1)
         row.addWidget(_btn("Tidy", self.do_text))
         v.addLayout(row)
         return g
 
     def _fe_box(self):
-        g = QGroupBox("2. Feature engineering (create a new column)")
+        g = QGroupBox("2. Feature engineering")
         f = QFormLayout(g)
         self.fe_kind = QComboBox()
         self.fe_kind.addItems(list(features.FEATURE_TYPES))
@@ -142,6 +148,7 @@ class PrepTab(QWidget):
         self.fe_name.setPlaceholderText("(automatic name)")
         self.fe_doc = _note("")
         self.lbl_a, self.lbl_b, self.lbl_opt, self.lbl_ref = QLabel("Column:"), QLabel("Column B:"), QLabel("Date part:"), QLabel("Reference date:")
+        f.addRow(_note("Creates a new column from existing ones."))
         f.addRow("Feature type:", self.fe_kind)
         f.addRow(self.fe_doc)
         f.addRow(self.lbl_a, self.fe_a)
@@ -154,9 +161,9 @@ class PrepTab(QWidget):
         return g
 
     def _model_box(self):
-        g = QGroupBox("3. Model preprocessing (fitted on TRAINING rows only)")
+        g = QGroupBox("3. Model preprocessing")
         f = QFormLayout(g)
-        f.addRow(_note("Used inside every Regression, Classification and Clustering run. For supervised tasks the data is split "
+        f.addRow(_note("Fitted on TRAINING rows only. Used inside every Regression, Classification and Clustering run. For supervised tasks the data is split "
                        "first and these steps learn only from the training part, then are applied to the test part – so test "
                        "rows never influence them. Steps apply only to columns that need them (e.g. scaling only to numbers)."))
         self.c_missing = self._combo(pp.MISSING_ROWS_OPTIONS, "missing_rows")

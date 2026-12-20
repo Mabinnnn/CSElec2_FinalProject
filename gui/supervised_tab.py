@@ -37,13 +37,13 @@ class SupervisedTab(QWidget, TaskMixin):
         intro.setWordWrap(True)
         pl.addWidget(intro)
 
-        g = QGroupBox("1. Target (what to predict)")
+        g = QGroupBox("1. Target to predict")
         gl = QVBoxLayout(g)
         self.target = QComboBox()
         gl.addWidget(self.target)
         pl.addWidget(g)
 
-        g = QGroupBox("2. Predictors (columns to learn from)")
+        g = QGroupBox("2. Predictor columns")
         gl = QVBoxLayout(g)
         self.preds = ColumnChecklist()
         gl.addWidget(self.preds)

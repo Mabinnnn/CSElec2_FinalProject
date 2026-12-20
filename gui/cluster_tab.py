@@ -28,7 +28,7 @@ class ClusterTab(QWidget, TaskMixin):
         intro.setWordWrap(True)
         pl.addWidget(intro)
 
-        g = QGroupBox("1. Features to cluster on (numeric)")
+        g = QGroupBox("1. Numeric features")
         gl = QVBoxLayout(g)
         self.feats = ColumnChecklist()
         gl.addWidget(self.feats)
@@ -51,7 +51,8 @@ class ClusterTab(QWidget, TaskMixin):
         gl.addWidget(self.algo)
         gl.addWidget(self.doc)
         gl.addWidget(self.params)
-        self.scan_btn = QPushButton("Suggest k (elbow && silhouette scan)")
+        self.scan_btn = QPushButton("Suggest k (scan)")
+        self.scan_btn.setToolTip("Tries several values of k and plots the elbow (inertia) and silhouette score to help you choose.")
         self.scan_btn.clicked.connect(self.scan)
         gl.addWidget(self.scan_btn)
         pl.addWidget(g)
