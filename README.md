@@ -78,7 +78,21 @@ Small samples and class imbalance make scores unstable; results show association
 datasets above ~200 MB are rejected; hierarchical clustering is limited to 15,000 rows; clustering uses numeric features only.
 
 ## 7. AI-use statement (DRAFT – edit so it matches what you actually did)
-Claude (Anthropic) was used as a coding assistant to help design the architecture, generate the initial source code for the
-`core/` and `gui/` packages, the sample-data script, the tests, the in-app manual and this README. All generated code was
-reviewed, run and tested by the team (pytest suite, manual runs on the sample datasets and on new CSV files). The team is
-responsible for, and can explain, the architecture, preprocessing, algorithm choices, evaluation and each member's contribution.
+
+Tools used: [Claude (Anthropic), version/model if known] [add others, e.g., GitHub Copilot, ChatGPT, Codex, if you used them]
+
+Parts of the project the tools assisted with:
+
+Code generation/scaffolding: [e.g., initial GUI layout in Tkinter/PyQt, tab structure, file-picker and preview table]
+Data preparation module: [e.g., drafting functions for missing-value handling, duplicate removal, scaling, and encoding, including the train/test-split-first ordering to avoid data leakage]
+Machine-learning modules: [e.g., boilerplate for Linear Regression, Logistic Regression/Random Forest, and K-Means using scikit-learn; metric and plot code]
+Debugging: [e.g., diagnosing errors with encoding of CSV files, column-type inference, or plot rendering]
+Documentation: [e.g., helping draft the README, in-app manual text, and report outline]
+
+Parts done without AI assistance: [e.g., choice of datasets, selection of algorithms and settings, the feature-engineering option, testing on sample data, interpreting results, and writing the report analysis]
+
+Review and testing: All AI-generated code was read, run, and tested by the team. [Describe briefly what you did, e.g., "We tested the app on the supplied regression, classification, and clustering datasets and on a new CSV, checked that splitting occurs before fitting any imputer, scaler, or encoder, and fixed errors found during testing."] Where generated code was modified, [e.g., "we rewrote the missing-value handler to report the number of affected values"].
+
+Individual contributions: [If working in a group, list who did what, e.g., "Member A: GUI and import; Member B: preprocessing and regression; Member C: classification, clustering, and manual." Each member can explain the architecture, preprocessing, algorithm choices, and evaluation.]
+
+Limitations: AI-generated suggestions may contain errors; we verified outputs against
