@@ -77,22 +77,24 @@ clustering analysis, then exits (code 0 = OK). Source + `requirements.txt` remai
 Small samples and class imbalance make scores unstable; results show association, not causation; clustering has no ground truth;
 datasets above ~200 MB are rejected; hierarchical clustering is limited to 15,000 rows; clustering uses numeric features only.
 
-## 7. AI-use statement (DRAFT – edit so it matches what you actually did)
+## 7. AI-use statement
 
-Tools used: [Claude (Anthropic), version/model if known] [add others, e.g., GitHub Copilot, ChatGPT, Codex, if you used them]
+Tools used: Claude (Anthropic), GitHub Copilot, ChatGPT, and Codex
 
 Parts of the project the tools assisted with:
 
-Code generation/scaffolding: [e.g., initial GUI layout in Tkinter/PyQt, tab structure, file-picker and preview table]
-Data preparation module: [e.g., drafting functions for missing-value handling, duplicate removal, scaling, and encoding, including the train/test-split-first ordering to avoid data leakage]
-Machine-learning modules: [e.g., boilerplate for Linear Regression, Logistic Regression/Random Forest, and K-Means using scikit-learn; metric and plot code]
-Debugging: [e.g., diagnosing errors with encoding of CSV files, column-type inference, or plot rendering]
-Documentation: [e.g., helping draft the README, in-app manual text, and report outline]
+- **Code generation/scaffolding:** Initial PyQt6 GUI layout, tab structure, file picker, and preview table.
+- **Data preparation:** Drafting functions for missing-value handling, duplicate removal, scaling, and encoding, including train/test-split-first ordering to avoid data leakage.
+- **Machine-learning modules:** Boilerplate for Linear Regression, Logistic Regression, Random Forest, and K-Means using scikit-learn; metric and plot code.
+- **Debugging:** Diagnosing CSV encoding, column-type inference, and plot-rendering errors.
+- **Documentation:** Helping draft the README, in-app manual text, and report outline.
 
-Parts done without AI assistance: [e.g., choice of datasets, selection of algorithms and settings, the feature-engineering option, testing on sample data, interpreting results, and writing the report analysis]
+**Parts done without AI assistance:** Choice of datasets, selection of algorithms and settings, feature-engineering options, testing on sample data, interpretation of results, and writing the report analysis.
 
-Review and testing: All AI-generated code was read, run, and tested by the team. [Describe briefly what you did, e.g., "We tested the app on the supplied regression, classification, and clustering datasets and on a new CSV, checked that splitting occurs before fitting any imputer, scaler, or encoder, and fixed errors found during testing."] Where generated code was modified, [e.g., "we rewrote the missing-value handler to report the number of affected values"].
+**Review and testing:** All AI-generated code was read, run, and tested by the team. We tested the app on the supplied regression, classification, and clustering datasets and on a new CSV. We checked that splitting occurs before fitting any imputer, scaler, or encoder and fixed errors found during testing.
 
-Individual contributions: [If working in a group, list who did what, e.g., "Member A: GUI and import; Member B: preprocessing and regression; Member C: classification, clustering, and manual." Each member can explain the architecture, preprocessing, algorithm choices, and evaluation.]
+**Individual contributions:**
+- Marvin Larosa (Development): Built the application, including the GUI (with SorSU and CICT logos), CSV import and inspection, data preparation, feature engineering, regression, classification and clustering modules, exploratory charts, input validation, and testing.
+- Kim Dominguez (Documentation): Wrote the in-app manual, README, project report, AI-use statement, and sample-dataset descriptions, and compiled the final submission package.
 
-Limitations: AI-generated suggestions may contain errors; we verified outputs against
+**Limitations:** AI-generated suggestions may contain errors, so all generated code was reviewed and tested. Results may still be affected by small sample sizes and class imbalance; scores come from a single train/test split; clustering has no ground truth and uses numeric features only; and results show patterns in the data, not causation.
