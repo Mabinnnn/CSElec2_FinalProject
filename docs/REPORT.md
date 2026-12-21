@@ -7,7 +7,7 @@
 ## 1. Overview and workflow
 The application is built with PyQt6, pandas, scikit-learn and matplotlib. The user works through these tabs: Data → Preparation → Explore → Regression / Classification / Clustering → Help. The logic (`core/`) is kept separate from the interface (`gui/`) so it can be tested without opening a window.
 
-![Figure 1. Data import and inspection of the house-price dataset](screenshots/01a_data_preview.png)
+![Figure 1. Data import and inspection of the house-price dataset](screenshot/Data%20Preview.png)
 
 *Figure 1. Data tab showing the preview, row and column counts, missing values and duplicates.*
 
@@ -38,19 +38,19 @@ All runs used random seed 42. Regression and classification used an 80/20 train/
 
 **Regression.** Predictions were off by about 20,430 on average, compared with about 82,800 if the training average were always predicted. Training R² (0.986) is higher than test R² (0.935), which suggests some overfitting.
 
-![Figure 2. Actual versus predicted house prices](screenshots/04b_regression_actual_vs_predicted.png)
+![Figure 2. Actual versus predicted house prices](screenshot/Regression%20Actual%20vs%20Predicted.png)
 
 *Figure 2. Actual versus predicted prices for the 80 test rows.*
 
 **Classification.** Accuracy is only 3.3 points above always guessing “No”. The model found only 15 of the 33 customers who churned (recall = 0.45), so it missed more than half of them.
 
-![Figure 3. Confusion matrix for customer churn](screenshots/05b_classification_confusion_matrix.png)
+![Figure 3. Confusion matrix for customer churn](screenshot/Classification%20Confusion%20matrix.png)
 
 *Figure 3. Confusion matrix for the 120 test rows.*
 
 **Clustering.** K-Means found four groups of 75 shoppers each, with reasonable separation (silhouette = 0.525, Davies–Bouldin = 0.709). The two plot axes hold 67% of the variation in the four features, so some overlap in the plot is expected.
 
-![Figure 4. PCA plot of the shopper clusters](screenshots/06c_clustering_plot.png)
+![Figure 4. PCA plot of the shopper clusters](screenshot/Clustering%20cluster%20plot.png)
 
 *Figure 4. Shopper clusters shown on two principal components.*
 
