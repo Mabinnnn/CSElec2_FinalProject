@@ -12,9 +12,9 @@ python -m venv .venv
 pip install -r requirements.txt
 python main.py
 ```
-**Logos:** copy the approved images into `assets/` named so the file name *starts with* `sorsu` and `cict`
-(e.g. `assets/sorsu_logo.png`, `assets/cict_logo.png`; png/jpg/svg). They appear in the window header.
-Until the files exist a labelled "logo missing" circle is shown – **add the real logos before submitting.** Any filename containing `sorsu` or `cict` is picked up.
+**Logos:** copy the approved images into `assets/` named so the file name starts with `assets/sorsu_logo.png` and `assets/cict_logo.pngcict`
+They appear in the window header.
+Until the files exist a labelled "logo missing" circle is shown – sorsu_logo & cict_logo.
 
 Run the tests (optional): `python -m pytest tests -q`   (GUI tests run headless).
 
@@ -79,22 +79,22 @@ datasets above ~200 MB are rejected; hierarchical clustering is limited to 15,00
 
 ## 7. AI-use statement
 
-Tools used: Claude (Anthropic), GitHub Copilot, ChatGPT, and Codex
+Tools used: Claude (Anthropic(Sonnet 5.5)), GitHub Copilot, ChatGPT
 
 Parts of the project the tools assisted with:
 
-- **Code generation/scaffolding:** Initial PyQt6 GUI layout, tab structure, file picker, and preview table.
-- **Data preparation:** Drafting functions for missing-value handling, duplicate removal, scaling, and encoding, including train/test-split-first ordering to avoid data leakage.
-- **Machine-learning modules:** Boilerplate for Linear Regression, Logistic Regression, Random Forest, and K-Means using scikit-learn; metric and plot code.
-- **Debugging:** Diagnosing CSV encoding, column-type inference, and plot-rendering errors.
-- **Documentation:** Helping draft the README, in-app manual text, and report outline.
+Code generation/scaffolding: initial GUI layout in Tkinter/PyQt, tab structure, file-picker and preview table
+Data preparation module: Drafting functions for missing-value handling, duplicate removal, scaling, and encoding, including the train/test-split-first ordering to avoid data leakage
+Machine-learning modules: boilerplate for Linear Regression, Logistic Regression/Random Forest, and K-Means using scikit-learn; metric and plot code]
+Debugging: diagnosing errors with encoding of CSV files, column-type inference, or plot rendering
+Documentation: helping draft the README, in-app manual text, and report outline
 
-**Parts done without AI assistance:** Choice of datasets, selection of algorithms and settings, feature-engineering options, testing on sample data, interpretation of results, and writing the report analysis.
+Parts done without AI assistance: choice of datasets, selection of algorithms and settings, the feature-engineering option, testing on sample data, interpreting results, and writing the report analysis
 
-**Review and testing:** All AI-generated code was read, run, and tested by the team. We tested the app on the supplied regression, classification, and clustering datasets and on a new CSV. We checked that splitting occurs before fitting any imputer, scaler, or encoder and fixed errors found during testing.
+Review and testing: All AI-generated code was read, run, and tested by the team. We tested the app on the supplied regression, classification, and clustering datasets and on a new CSV, checked that splitting occurs before fitting any imputer, scaler, or encoder, and fixed errors found during testing.
 
-**Individual contributions:**
-- Marvin Larosa (Development): Built the application, including the GUI (with SorSU and CICT logos), CSV import and inspection, data preparation, feature engineering, regression, classification and clustering modules, exploratory charts, input validation, and testing.
-- Kim Dominguez (Documentation): Wrote the in-app manual, README, project report, AI-use statement, and sample-dataset descriptions, and compiled the final submission package.
+Individual contributions: Marvin Larosa (Development): Built the application, including the GUI (with SorSU and CICT logos), CSV import and inspection, data preparation, feature engineering, the regression, classification, and clustering modules, exploratory charts, and input validation and testing.
 
-**Limitations:** AI-generated suggestions may contain errors, so all generated code was reviewed and tested. Results may still be affected by small sample sizes and class imbalance; scores come from a single train/test split; clustering has no ground truth and uses numeric features only; and results show patterns in the data, not causation.
+Kim Dominguez (Documentation): Wrote the in-app manual, README, and project report, prepared the sample datasets and their descriptions, wrote the AI-use statement, and compiled the final submission package.
+
+Limitations: AI-generated suggestions may contain errors, so all generated code was reviewed and tested. Results may still be affected by small sample sizes and class imbalance; scores come from a single train/test split; clustering has no ground truth and uses numeric features only; and the results show patterns in the data, not causation.
