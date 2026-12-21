@@ -1,100 +1,187 @@
 # Desktop Data Analytics Application
-CS 212 – Introduction to Computational Science · Final Project · 1st Sem AY 2026–2027
 
-A desktop GUI (Python 3.11+, PyQt6, pandas, scikit-learn, matplotlib) that lets a non-programmer import a CSV,
-inspect and prepare it, engineer features, run **regression, classification and clustering**, explore the data with charts,
-and read an in-app manual – all without touching code.
+**Course:** CS 212 - Introduction to Computational Science
+
+**Final Project:** 1st Semester, AY 2026-2027
+
+**Members:** Kim Dominguez and Marvin Larosa
+
+A desktop application built with Python 3.11+, PyQt6, pandas, scikit-learn and matplotlib. It provides a complete graphical workflow for importing CSV data, inspecting and cleaning it, engineering features, exploring charts, and running regression, classification and clustering analyses without writing code.
+
+The application uses synthetic demonstration data and contains no private records or credentials. The approved SorSU and CICT logos are displayed in the GUI header.
 
 ## 1. Quick start
-```bash
+
+### Windows
+
+```powershell
 python -m venv .venv
-.venv\Scripts\activate            # Windows      (macOS/Linux: source .venv/bin/activate)
-pip install -r requirements.txt
+.venv\Scripts\Activate.ps1
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
 python main.py
 ```
-**Logos:** copy the approved images into `assets/` named so the file name starts with `assets/sorsu_logo.png` and `assets/cict_logo.pngcict`
-They appear in the window header.
-Until the files exist a labelled "logo missing" circle is shown – sorsu_logo & cict_logo.
 
-Run the tests (optional): `python -m pytest tests -q`   (GUI tests run headless).
+If PowerShell script activation is blocked, use Command Prompt:
 
-## 2. Project layout
-```
-main.py                 entry point
-DataAnalyticsApp.spec   PyInstaller recipe      build_windows.bat / build.sh / installer.iss   desktop-app build scripts
-core/                   logic with NO GUI code (testable on its own)
-  data_loader.py          CSV import, encoding/delimiter detection, type inference, identifier detection
-  preprocessing.py        cleaning steps + leakage-free imputer/scaler/encoder pipeline builder
-  features.py             feature engineering + validation of target/predictor choices
-  models.py               algorithm registry; run_supervised / run_clustering / scan_k
-  plots.py                all charts (matplotlib Figure functions that return plain-language explanations)
-  report.py               HTML result summaries
-gui/                    PyQt6 windows and tabs (data, preparation, explore, supervised, clustering, help)
-assets/                 logos            sample_data/   synthetic demo datasets
-scripts/make_sample_data.py   regenerates the demo data     tests/   pytest suite
+```bat
+.venv\Scripts\activate.bat
+python main.py
 ```
 
-## 3. Sample datasets (synthetic – no real or private records)
-| File | Mode | Target | Notes |
+### macOS/Linux
+
+```bash
+python3 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -r requirements.txt
+python main.py
+```
+
+The in-app **Help / Manual** tab (F1) explains installation, CSV requirements, each workflow, result interpretation and common errors.
+
+## 2. Logos and assets
+
+Keep the following approved files in `assets/`:
+
+- `assets/sorsu_logo.png`
+- `assets/cict_logo.png`
+
+Both logos should remain visible in the application header. The sample data and UI icon folders must also remain beside `main.py` for source and packaged runs.
+
+## 3. Project structure
+
+```text
+main.py                 Application entry point
+core/                   Data, preprocessing, feature and model logic
+gui/                    PyQt6 tabs and application interface
+assets/                 SorSU/CICT logos and UI icons
+sample_data/            Synthetic CSV datasets
+docs/REPORT.md          Brief project report
+docs/screenshot/        Report screenshots
+tests/                  Core and GUI smoke tests
+scripts/                Sample-data generation
+build_windows.bat       Windows build script
+build.sh                macOS/Linux build script
+DataAnalyticsApp.spec   PyInstaller configuration
+installer.iss           Optional Windows installer configuration
+```
+
+## 4. Sample datasets
+
+All bundled datasets are synthetic and contain no real or private records.
+
+| File | Task | Target | Expected feature types |
 |---|---|---|---|
-| `regression_house_prices.csv` | Regression | `price` (numeric) | features: floor_area_m2, bedrooms, age_years (numeric), neighborhood, has_garage (categorical), date_listed (date → create a date part). `listing_id` = identifier. Contains missing values and 6 duplicate rows. |
-| `classification_customer_churn.csv` | Classification | `churned` (Yes/No) | features: tenure_months, monthly_spend, support_calls (numeric), plan, region (categorical), signup_date (date). `customer_id` = identifier. Imbalanced (~28% Yes), some missing values. |
-| `clustering_shopper_segments.csv` | Clustering | none | features: annual_income_k, spending_score, age, visits_per_month (numeric). `shopper_id` = identifier. Four built-in groups. |
+| `regression_house_prices.csv` | Regression | `price` | Numeric area, bedroom count and age; categorical neighborhood and garage; datetime `date_listed`. `listing_id` is an identifier. |
+| `classification_customer_churn.csv` | Classification | `churned` (Yes/No) | Numeric tenure, spending and support calls; categorical plan and region; datetime `signup_date`. `customer_id` is an identifier. |
+| `clustering_shopper_segments.csv` | Clustering | None | Numeric income, spending score, age and visits. `shopper_id` is an identifier. |
 
-## 4. How the requirements are met
-| Requirement | Where |
+The datasets demonstrate the missing values and row/column cleaning features. The classification dataset is imbalanced, while the clustering dataset contains four shopper groups.
+
+## 5. Requirements and implementation
+
+| Specification requirement | Implementation |
 |---|---|
-| Import + inspection | Data tab: file picker, preview, counts, inferred types, missing summary, friendly errors for empty/corrupt/unsupported files |
-| Cleaning / preprocessing | Preparation tab: placeholders, duplicates, drop rows/columns, type conversion, text tidy (logged with counts, undoable); imputation, scaling, encoding settings |
-| Feature engineering | Preparation tab: date part, days since, log, sqrt, square, ratio, sum, difference, product |
-| Target/predictor selection + validation | Regression/Classification tabs: live red/amber messages (target as predictor, identifiers, dates, free text, wrong target type …) |
-| Regression | Linear, Ridge, Random Forest, Decision Tree, KNN · MAE, RMSE, R² · actual-vs-predicted, residuals, importance |
-| Classification | Logistic, Random Forest, Decision Tree, KNN · accuracy, balanced acc., precision/recall/F1, baseline, confusion matrix, per-class chart; warnings for rare classes, imbalance, unusable split |
-| Clustering | K-Means, Agglomerative, DBSCAN · counts, silhouette & Davies–Bouldin **only when defined**, profile table, 2-D plot (PCA with explanation for >2 features), k-scan, CSV export |
-| Exploration | 6 chart types + summary statistics, all driven by the loaded data |
-| In-app manual | Help / Manual tab (F1) |
-| No leakage | `core/models.py::run_supervised` splits first; imputer, scaler and encoder sit inside one sklearn `Pipeline` fitted on training rows only (proved by `tests/test_core.py`) |
-| Reproducibility | Seed 42 by default, editable in the top bar, printed in every result; same seed → identical results |
-| Responsiveness | Analyses run in a worker thread with a progress bar |
+| CSV import and inspection | GUI file picker and drag-and-drop; preview, row/column counts, inferred types, missing-value summary and duplicate count. |
+| Data preparation | Placeholder replacement, duplicate removal, row/column removal, type conversion and text tidying. Counts of affected rows or values are reported and cleaning can be undone. |
+| Feature engineering | Date parts, days since a date, log, square root, square, ratio, sum, difference and product. Identifier and target columns are excluded or flagged as inappropriate. |
+| Regression | Linear, Ridge, Random Forest, Decision Tree and KNN. The split is configurable, defaulting to 80/20. Reports MAE, RMSE and R² plus actual-versus-predicted and residual plots. |
+| Classification | Logistic Regression, Random Forest, Decision Tree and KNN. Reports accuracy, balanced accuracy, macro precision/recall/F1, baseline, and a confusion matrix. Rare classes and unusable splits generate warnings. |
+| Clustering | K-Means, Agglomerative and DBSCAN. Reports cluster counts/profiles and uses a PCA plot for more than two features. Silhouette and Davies-Bouldin scores are shown only when defined. |
+| Exploration | Histogram, box plot, scatter plot, category bar chart, correlation heatmap and missing-value chart, with readable labels and plain-language explanations. |
+| In-app manual | Help / Manual tab accessible from the menu or F1, with launch, dataset, workflow, interpretation and error guidance. |
+| No data leakage | Data are split before fitted preprocessing. Imputation, scaling and encoding are learned only from supervised training rows. |
+| Reproducibility | Random seed 42 is used by default and shown in the interface and results; the seed is editable. |
+| Responsiveness | Analysis runs in a worker thread with visible progress and selected settings remain visible. |
 
-## 5. Building the desktop application (.exe)
-The program can be turned into a normal double-click desktop application that needs **no Python installed** on the user's PC.
+## 6. Validation approach
 
-**Windows (recommended):** double-click `build_windows.bat` (needs Python 3.11+ on the PATH). It creates a clean build
-environment, installs the libraries, builds, and then runs a self-test of the finished program. Result:
-`dist\DataAnalyticsApp\DataAnalyticsApp.exe` (SorSU seal icon, no console window). Share the **whole** `dist\DataAnalyticsApp`
-folder (zip it) – the exe needs the files beside it.
+For supervised tasks, the application splits first and uses an 80/20 train/test split by default. Classification uses stratified splitting. The random seed is 42 for reproducible runs.
 
-**Optional installer:** after the build, open `installer.iss` in [Inno Setup](https://jrsoftware.org/isinfo.php) and press
-Compile to get `installer_output\DataAnalyticsApp_Setup.exe` with Start-menu/desktop shortcuts and an uninstaller.
+Imputation, scaling and categorical encoding are stored inside scikit-learn pipelines fitted only on training rows. Test rows are transformed after fitting. The core tests verify:
 
-**macOS/Linux:** `./build.sh` → `dist/DataAnalyticsApp/DataAnalyticsApp` (build on the OS you are targeting; PyInstaller cannot cross-compile).
+- loading and missing-value/duplicate handling;
+- split-first, training-only preprocessing;
+- supervised and clustering results;
+- validation of invalid targets and predictors;
+- GUI smoke tests for all three analysis modes.
 
-`DataAnalyticsApp.exe --self-test` loads the logos and sample data and runs one regression, one classification and one
-clustering analysis, then exits (code 0 = OK). Source + `requirements.txt` remain the required, reproducible run method.
+Run the tests with:
 
-## 6. Known limitations
-Small samples and class imbalance make scores unstable; results show association, not causation; clustering has no ground truth;
-datasets above ~200 MB are rejected; hierarchical clustering is limited to 15,000 rows; clustering uses numeric features only.
+```bash
+python -m pytest tests -q
+```
 
-## 7. AI-use statement
+## 7. Building a desktop executable
 
-Tools used: Claude (Anthropic(Sonnet 5.5)), GitHub Copilot, ChatGPT
+### Windows
 
-Parts of the project the tools assisted with:
+Double-click `build_windows.bat` or run:
 
-Code generation/scaffolding: initial GUI layout in Tkinter/PyQt, tab structure, file-picker and preview table
-Data preparation module: Drafting functions for missing-value handling, duplicate removal, scaling, and encoding, including the train/test-split-first ordering to avoid data leakage
-Machine-learning modules: boilerplate for Linear Regression, Logistic Regression/Random Forest, and K-Means using scikit-learn; metric and plot code]
-Debugging: diagnosing errors with encoding of CSV files, column-type inference, or plot rendering
-Documentation: helping draft the README, in-app manual text, and report outline
+```bat
+build_windows.bat
+```
 
-Parts done without AI assistance: choice of datasets, selection of algorithms and settings, the feature-engineering option, testing on sample data, interpreting results, and writing the report analysis
+This creates `dist\DataAnalyticsApp\DataAnalyticsApp.exe`. Share the complete `dist\DataAnalyticsApp` folder because the executable needs files beside it.
 
-Review and testing: All AI-generated code was read, run, and tested by the team. We tested the app on the supplied regression, classification, and clustering datasets and on a new CSV, checked that splitting occurs before fitting any imputer, scaler, or encoder, and fixed errors found during testing.
+The optional Windows installer is configured in `installer.iss`. Open it in Inno Setup and compile `DataAnalyticsApp_Setup.exe`.
 
-Individual contributions: Marvin Larosa (Development): Built the application, including the GUI (with SorSU and CICT logos), CSV import and inspection, data preparation, feature engineering, the regression, classification, and clustering modules, exploratory charts, and input validation and testing.
+### macOS/Linux
 
-Kim Dominguez (Documentation): Wrote the in-app manual, README, and project report, prepared the sample datasets and their descriptions, wrote the AI-use statement, and compiled the final submission package.
+```bash
+./build.sh
+```
 
-Limitations: AI-generated suggestions may contain errors, so all generated code was reviewed and tested. Results may still be affected by small sample sizes and class imbalance; scores come from a single train/test split; clustering has no ground truth and uses numeric features only; and the results show patterns in the data, not causation.
+Build on the operating system where the executable will be used. PyInstaller does not cross-compile.
+
+Every build can be checked with:
+
+```text
+DataAnalyticsApp.exe --self-test
+```
+
+The self-test loads the logos and sample data and runs regression, classification and clustering, then exits with code 0 if successful.
+
+## 8. Demonstrated results
+
+The results recorded in [docs/REPORT.md](docs/REPORT.md) use random seed 42 and an 80/20 train/test split:
+
+| Dataset | Task | Algorithm | Key result |
+|---|---|---|---|
+| House prices | Regression | Random Forest | MAE 20,430; RMSE 24,870; test R² 0.935 |
+| Customer churn | Classification | Logistic Regression | Accuracy 75.8%; baseline 72.5%; macro F1 67.4% |
+| Shopper segments | Clustering | K-Means | 4 clusters; silhouette 0.525 |
+
+These metrics reflect the supplied bundled data and should not be treated as guaranteed performance on every new CSV.
+
+## 9. Known limitations
+
+- Small samples and class imbalance can make scores unstable.
+- Supervised results come from a single train/test split.
+- Clustering has no ground truth and uses numeric features only.
+- Results show patterns and associations, not causation.
+- Datasets above approximately 200 MB are rejected.
+- Hierarchical clustering is limited to 15,000 rows.
+
+## 10. AI-use statement
+
+**Tools used:** Claude Sonnet 5.5 (Anthropic), GitHub Copilot and ChatGPT.
+
+**Parts assisted by AI:**
+
+- **Code generation:** Initial PyQt6 layout, tab structure, file picker and preview table.
+- **Data preparation:** Drafting missing-value, duplicate, scaling and encoding functions, including split-first ordering to avoid leakage.
+- **Machine-learning modules:** Boilerplate for Linear Regression, Logistic Regression, Random Forest and K-Means, plus metric and plot code.
+- **Debugging:** CSV encoding, column-type inference and plot-rendering errors.
+- **Documentation:** Drafting the README, in-app manual and report outline. Claude also populated result tables from screenshots, drafted interpretations and figure captions, and edited the report.
+
+**Parts completed without AI assistance:** Choice of datasets, selection of algorithms and settings, feature-engineering options and testing on sample data.
+
+**Review and testing:** All AI-assisted code was read, run and tested by the team. We tested the app on the supplied regression, classification and clustering datasets and on a new CSV. We verified that splitting occurs before imputer, scaler or encoder fitting and corrected errors found during testing.
+
+**Individual contributions:**
+
+- **Marvin Larosa (Development):** Built the GUI with SorSU and CICT logos, CSV import and inspection, data preparation, feature engineering, regression, classification and clustering modules, exploratory charts, input validation and testing.
+- **Kim Dominguez (Documentation):** Wrote the in-app manual, README, project report and AI-use statement, prepared sample-dataset descriptions, and compiled the final submission package.
